@@ -6,23 +6,22 @@
     <description>Most recent changes with links to updates for VimR.</description>
     <language>en</language>
     <item>
-      <title>v0.67.0-20261010.130648</title>
+      <title>v0.68.0-20261201.222947</title>
       <link>https://twitter.com/vimrefined</link>
-      <sparkle:version>20261010.130648</sparkle:version>
-      <sparkle:shortVersionString>v0.67.0</sparkle:shortVersionString>
+      <sparkle:version>20261201.222947</sparkle:version>
+      <sparkle:shortVersionString>v0.68.0</sparkle:shortVersionString>
       <description><![CDATA[
     <ul>
-<li>Neovim 0.12.6 😀</li>
-<li>New icon. Thanks @georgeharker!</li>
+<li>Neovim 0.12.7 😀</li>
 </ul>
   ]]></description>
       <releaseNotesLink>
-        https://github.com/qvacua/vimr/releases/tag/v0.67.0-20261010.130648
+        https://github.com/qvacua/vimr/releases/tag/v0.68.0-20261201.222947
       </releaseNotesLink>
-      <pubDate>2026-10-10T13:11:01.934681</pubDate>
+      <pubDate>2026-12-01T22:33:48.973478</pubDate>
       <minimumSystemVersion>14.8</minimumSystemVersion>
-      <enclosure url="https://github.com/qvacua/vimr/releases/download/v0.67.0-20261010.130648/VimR-v0.67.0.tar.bz2"
-                 sparkle:edSignature="8U2fWhiZOvEAKuEm0kvBVoZsq+rvTtGWg3Fml8LTft0zeYkD8n1WiDmM0Y4UNYab4qN+zgbTPbS80+l4/vx1CA==" length="19530909"
+      <enclosure url="https://github.com/qvacua/vimr/releases/download/v0.68.0-20261201.222947/VimR-v0.68.0.tar.bz2"
+                 sparkle:edSignature="HGEv1pFXDskY2ZsSe4Yc/lILmJQCnGfiiYIyuhgkx4jTobAJD9YM/+KJS7CRVMUs1t/8jpX7J3uT0/SKv5oHBA==" length="19531520"
                  type="application/octet-stream"/>
     </item>
   </channel>
