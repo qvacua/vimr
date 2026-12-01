@@ -1,5 +1,9 @@
 # Next
 
+* Neovim 0.12.7 😀
+
+# v0.67.0-20261010.130648
+
 * Neovim 0.12.6 😀
 * New icon. Thanks @georgeharker!
 
