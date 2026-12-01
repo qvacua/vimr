@@ -1,4 +1,4 @@
-// Auto generated for nvim v0.12.6
+// Auto generated for nvim v0.12.7
 // See bin/generate_autocmds.py
 
 enum NvimAutoCommandEvent: String {

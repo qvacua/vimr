@@ -1,4 +1,4 @@
-// Auto generated for nvim version 0.12.6.
+// Auto generated for nvim version 0.12.7.
 // See bin/generate_api_methods.py
 
 import Foundation
