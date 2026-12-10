@@ -443,12 +443,12 @@ public final class NvimView: NSView,
     group = augroup,
     callback = function(ev) vim.rpcnotify(ch, 'autocommand', 'dirchanged', ev.file) end,
   })
-  vim.api.nvim_create_autocmd('BufModifiedSet', {
+  vim.api.nvim_create_autocmd('OptionSet', {
     group = augroup,
+    pattern = 'modified',
     callback = function(ev)
-      local info = vim.fn.getbufinfo(ev.buf)
-      local changed = info and info[1] and info[1].changed or 0
-      vim.rpcnotify(ch, 'autocommand', 'bufmodifiedset', ev.buf, changed)
+      local changed = vim.api.nvim_get_option_value('modified', { buf = ev.buf }) and 1 or 0
+      vim.rpcnotify(ch, 'autocommand', 'optionset', ev.buf, changed)
     end,
   })
   """

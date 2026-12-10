@@ -184,7 +184,7 @@ extension NvimView {
       return
     }
 
-    if event == .bufmodifiedset {
+    if event == .optionset {
       guard array.count > 2 else {
         self.logger.error("Could not convert \(array)")
         return
