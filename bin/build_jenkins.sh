@@ -10,6 +10,14 @@ declare -r -x update_appcast=${update_appcast:?"update and push appcast?"}
 release_notes=${release_notes:?"release notes"}
 is_snapshot=${is_snapshot:?"is snapshot?"}
 
+check_python_ssl() {
+  echo "### Checking Python SSL support"
+  if ! python3 -c 'import ssl; print(f"Python SSL support available ({ssl.OPENSSL_VERSION})")'; then
+    echo "### ERROR: python3 ($(command -v python3 || echo 'not found')) cannot import ssl." >&2
+    exit 1
+  fi
+}
+
 check_parameters() {
   if [[ "${is_snapshot}" == false && -z "${marketing_version}" ]]; then
     echo "### No marketing_version for a release version! Exiting"
@@ -24,6 +32,8 @@ check_parameters() {
 
 main() {
   echo "### Releasing VimR started"
+
+  check_python_ssl
 
   pushd "$(dirname "${BASH_SOURCE[0]}")/.." >/dev/null
 
