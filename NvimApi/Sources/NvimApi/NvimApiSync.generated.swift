@@ -1,4 +1,4 @@
-// Auto generated for nvim version 0.12.7.
+// Auto generated for nvim version 0.13.0.
 // See bin/generate_api_methods.py
 
 import Foundation
@@ -322,7 +322,7 @@ public extension NvimApiSync {
     start: Int,
     end: Int,
     strict_indexing: Bool,
-    replacement: [String]
+    lines: NvimApi.Value
   ) -> Result<Void, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
@@ -330,7 +330,7 @@ public extension NvimApiSync {
       .int(Int64(start)),
       .int(Int64(end)),
       .bool(strict_indexing),
-      .array(replacement.map { .string($0) }),
+      lines,
     ]
 
     let reqResult = self.sendRequest(method: "nvim_buf_set_lines", params: params)
@@ -348,7 +348,7 @@ public extension NvimApiSync {
     start_col: Int,
     end_row: Int,
     end_col: Int,
-    replacement: [String]
+    text: NvimApi.Value
   ) -> Result<Void, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
@@ -357,7 +357,7 @@ public extension NvimApiSync {
       .int(Int64(start_col)),
       .int(Int64(end_row)),
       .int(Int64(end_col)),
-      .array(replacement.map { .string($0) }),
+      text,
     ]
 
     let reqResult = self.sendRequest(method: "nvim_buf_set_text", params: params)
@@ -563,13 +563,15 @@ public extension NvimApiSync {
   func nvimBufDelKeymap(
     buf: NvimApi.Buffer,
     mode: String,
-    lhs: String
+    lhs: String,
+    opts: [String: NvimApi.Value]
   ) -> Result<Void, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
       .int(Int64(buf.handle)),
       .string(mode),
       .string(lhs),
+      .map(opts.mapToDict({ (NvimApi.Value.string($0), $1) })),
     ]
 
     let reqResult = self.sendRequest(method: "nvim_buf_del_keymap", params: params)
@@ -853,13 +855,13 @@ public extension NvimApiSync {
 
   func nvimBufCall(
     buf: NvimApi.Buffer,
-    fun: NvimApi.Value,
+    fn: NvimApi.Value,
     errWhenBlocked: Bool = true
   ) -> Result<NvimApi.Value, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
       .int(Int64(buf.handle)),
-      fun,
+      fn,
     ]
 
     func transform(_ value: NvimApi.Value) throws(NvimApi.Error) -> NvimApi.Value {
@@ -2157,6 +2159,46 @@ public extension NvimApiSync {
     }
   }
 
+  @available(*, deprecated, message: "This method has been deprecated.")
+  func nvimWinSetHeight(
+    win: NvimApi.Window,
+    height: Int
+  ) -> Result<Void, NvimApi.Error> {
+
+    let params: [NvimApi.Value] = [
+      .int(Int64(win.handle)),
+      .int(Int64(height)),
+    ]
+
+    let reqResult = self.sendRequest(method: "nvim_win_set_height", params: params)
+    switch reqResult {
+    case .success:
+      return .success(())
+    case let .failure(error):
+      return .failure(.other(cause: error))
+    }
+  }
+
+  @available(*, deprecated, message: "This method has been deprecated.")
+  func nvimWinSetWidth(
+    win: NvimApi.Window,
+    width: Int
+  ) -> Result<Void, NvimApi.Error> {
+
+    let params: [NvimApi.Value] = [
+      .int(Int64(win.handle)),
+      .int(Int64(width)),
+    ]
+
+    let reqResult = self.sendRequest(method: "nvim_win_set_width", params: params)
+    switch reqResult {
+    case .success:
+      return .success(())
+    case let .failure(error):
+      return .failure(.other(cause: error))
+    }
+  }
+
   func nvimUiTermEvent(
     event: String,
     value: NvimApi.Value
@@ -2448,8 +2490,9 @@ public extension NvimApiSync {
   func nvimSetOptionValue(
     name: String,
     value: NvimApi.Value,
-    opts: [String: NvimApi.Value]
-  ) -> Result<Void, NvimApi.Error> {
+    opts: [String: NvimApi.Value],
+    errWhenBlocked: Bool = true
+  ) -> Result<NvimApi.Value, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
       .string(name),
@@ -2457,10 +2500,22 @@ public extension NvimApiSync {
       .map(opts.mapToDict({ (NvimApi.Value.string($0), $1) })),
     ]
 
+    func transform(_ value: NvimApi.Value) throws(NvimApi.Error) -> NvimApi.Value {
+      guard let result = (Optional(value)) else {
+        throw NvimApi.Error.conversion(type: NvimApi.Value.self)
+      }
+
+      return result
+    }
+
+    if errWhenBlocked, let error = self.blockedError() { return .failure(error) }
+
     let reqResult = self.sendRequest(method: "nvim_set_option_value", params: params)
     switch reqResult {
-    case .success:
-      return .success(())
+    case let .success(value):
+      return Result { () throws(NvimApi.Error) -> NvimApi.Value in
+        try transform(value)
+      }
     case let .failure(error):
       return .failure(.other(cause: error))
     }
@@ -3919,14 +3974,14 @@ public extension NvimApiSync {
   }
 
   func nvimPut(
-    lines: [String],
+    lines: NvimApi.Value,
     type: String,
     after: Bool,
     follow: Bool
   ) -> Result<Void, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
-      .array(lines.map { .string($0) }),
+      lines,
       .string(type),
       .bool(after),
       .bool(follow),
@@ -4135,12 +4190,14 @@ public extension NvimApiSync {
 
   func nvimDelKeymap(
     mode: String,
-    lhs: String
+    lhs: String,
+    opts: [String: NvimApi.Value]
   ) -> Result<Void, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
       .string(mode),
       .string(lhs),
+      .map(opts.mapToDict({ (NvimApi.Value.string($0), $1) })),
     ]
 
     let reqResult = self.sendRequest(method: "nvim_del_keymap", params: params)
@@ -4188,6 +4245,25 @@ public extension NvimApiSync {
     ]
 
     let reqResult = self.sendRequest(method: "nvim_set_client_info", params: params)
+    switch reqResult {
+    case .success:
+      return .success(())
+    case let .failure(error):
+      return .failure(.other(cause: error))
+    }
+  }
+
+  func nvimChanSet(
+    chan: Int,
+    config: [String: NvimApi.Value]
+  ) -> Result<Void, NvimApi.Error> {
+
+    let params: [NvimApi.Value] = [
+      .int(Int64(chan)),
+      .map(config.mapToDict({ (NvimApi.Value.string($0), $1) })),
+    ]
+
+    let reqResult = self.sendRequest(method: "nvim_chan_set", params: params)
     switch reqResult {
     case .success:
       return .success(())
@@ -4831,25 +4907,6 @@ public extension NvimApiSync {
     }
   }
 
-  func nvimWinSetHeight(
-    win: NvimApi.Window,
-    height: Int
-  ) -> Result<Void, NvimApi.Error> {
-
-    let params: [NvimApi.Value] = [
-      .int(Int64(win.handle)),
-      .int(Int64(height)),
-    ]
-
-    let reqResult = self.sendRequest(method: "nvim_win_set_height", params: params)
-    switch reqResult {
-    case .success:
-      return .success(())
-    case let .failure(error):
-      return .failure(.other(cause: error))
-    }
-  }
-
   func nvimWinGetWidth(
     win: NvimApi.Window,
     errWhenBlocked: Bool = true
@@ -4875,25 +4932,6 @@ public extension NvimApiSync {
       return Result { () throws(NvimApi.Error) -> Int in
         try transform(value)
       }
-    case let .failure(error):
-      return .failure(.other(cause: error))
-    }
-  }
-
-  func nvimWinSetWidth(
-    win: NvimApi.Window,
-    width: Int
-  ) -> Result<Void, NvimApi.Error> {
-
-    let params: [NvimApi.Value] = [
-      .int(Int64(win.handle)),
-      .int(Int64(width)),
-    ]
-
-    let reqResult = self.sendRequest(method: "nvim_win_set_width", params: params)
-    switch reqResult {
-    case .success:
-      return .success(())
     case let .failure(error):
       return .failure(.other(cause: error))
     }
@@ -5129,13 +5167,13 @@ public extension NvimApiSync {
 
   func nvimWinCall(
     win: NvimApi.Window,
-    fun: NvimApi.Value,
+    fn: NvimApi.Value,
     errWhenBlocked: Bool = true
   ) -> Result<NvimApi.Value, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
       .int(Int64(win.handle)),
-      fun,
+      fn,
     ]
 
     func transform(_ value: NvimApi.Value) throws(NvimApi.Error) -> NvimApi.Value {
@@ -5205,6 +5243,29 @@ public extension NvimApiSync {
       return Result { () throws(NvimApi.Error) -> [String: NvimApi.Value] in
         try transform(value)
       }
+    case let .failure(error):
+      return .failure(.other(cause: error))
+    }
+  }
+
+  func nvimWinResize(
+    win: NvimApi.Window,
+    width: Int,
+    height: Int,
+    opts: [String: NvimApi.Value]
+  ) -> Result<Void, NvimApi.Error> {
+
+    let params: [NvimApi.Value] = [
+      .int(Int64(win.handle)),
+      .int(Int64(width)),
+      .int(Int64(height)),
+      .map(opts.mapToDict({ (NvimApi.Value.string($0), $1) })),
+    ]
+
+    let reqResult = self.sendRequest(method: "nvim_win_resize", params: params)
+    switch reqResult {
+    case .success:
+      return .success(())
     case let .failure(error):
       return .failure(.other(cause: error))
     }
@@ -5284,7 +5345,7 @@ public extension NvimApiSync {
     start: Int,
     end: Int,
     strict_indexing: Bool,
-    replacement: [String]
+    lines: NvimApi.Value
   ) -> Result<Void, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
@@ -5292,7 +5353,7 @@ public extension NvimApiSync {
       .int(Int64(start)),
       .int(Int64(end)),
       .bool(strict_indexing),
-      .array(replacement.map { .string($0) }),
+      lines,
     ]
 
     let reqResult = self.sendRequest(method: "buffer_set_lines", params: params)
@@ -5822,6 +5883,46 @@ public extension NvimApiSync {
     ]
 
     let reqResult = self.sendRequest(method: "vim_report_error", params: params)
+    switch reqResult {
+    case .success:
+      return .success(())
+    case let .failure(error):
+      return .failure(.other(cause: error))
+    }
+  }
+
+  @available(*, deprecated, message: "This method has been deprecated.")
+  func windowSetHeight(
+    win: NvimApi.Window,
+    height: Int
+  ) -> Result<Void, NvimApi.Error> {
+
+    let params: [NvimApi.Value] = [
+      .int(Int64(win.handle)),
+      .int(Int64(height)),
+    ]
+
+    let reqResult = self.sendRequest(method: "window_set_height", params: params)
+    switch reqResult {
+    case .success:
+      return .success(())
+    case let .failure(error):
+      return .failure(.other(cause: error))
+    }
+  }
+
+  @available(*, deprecated, message: "This method has been deprecated.")
+  func windowSetWidth(
+    win: NvimApi.Window,
+    width: Int
+  ) -> Result<Void, NvimApi.Error> {
+
+    let params: [NvimApi.Value] = [
+      .int(Int64(win.handle)),
+      .int(Int64(width)),
+    ]
+
+    let reqResult = self.sendRequest(method: "window_set_width", params: params)
     switch reqResult {
     case .success:
       return .success(())
@@ -6813,26 +6914,6 @@ public extension NvimApiSync {
   }
 
   @available(*, deprecated, message: "This method has been deprecated.")
-  func windowSetHeight(
-    win: NvimApi.Window,
-    height: Int
-  ) -> Result<Void, NvimApi.Error> {
-
-    let params: [NvimApi.Value] = [
-      .int(Int64(win.handle)),
-      .int(Int64(height)),
-    ]
-
-    let reqResult = self.sendRequest(method: "window_set_height", params: params)
-    switch reqResult {
-    case .success:
-      return .success(())
-    case let .failure(error):
-      return .failure(.other(cause: error))
-    }
-  }
-
-  @available(*, deprecated, message: "This method has been deprecated.")
   func windowGetWidth(
     win: NvimApi.Window,
     errWhenBlocked: Bool = true
@@ -6858,26 +6939,6 @@ public extension NvimApiSync {
       return Result { () throws(NvimApi.Error) -> Int in
         try transform(value)
       }
-    case let .failure(error):
-      return .failure(.other(cause: error))
-    }
-  }
-
-  @available(*, deprecated, message: "This method has been deprecated.")
-  func windowSetWidth(
-    win: NvimApi.Window,
-    width: Int
-  ) -> Result<Void, NvimApi.Error> {
-
-    let params: [NvimApi.Value] = [
-      .int(Int64(win.handle)),
-      .int(Int64(width)),
-    ]
-
-    let reqResult = self.sendRequest(method: "window_set_width", params: params)
-    switch reqResult {
-    case .success:
-      return .success(())
     case let .failure(error):
       return .failure(.other(cause: error))
     }

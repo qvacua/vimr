@@ -1,4 +1,4 @@
-// Auto generated for nvim v0.12.7
+// Auto generated for nvim v0.13.0
 // See bin/generate_autocmds.py
 
 enum NvimAutoCommandEvent: String {
@@ -11,7 +11,6 @@ enum NvimAutoCommandEvent: String {
   case buffilepre
   case bufhidden
   case bufleave
-  case bufmodifiedset
   case bufnew
   case bufnewfile
   case bufread
@@ -26,8 +25,10 @@ enum NvimAutoCommandEvent: String {
   case bufwritecmd
   case bufwritepost
   case bufwritepre
+  case chanclose
   case chaninfo
   case chanopen
+  case cmdatom
   case cmdlinechanged
   case cmdlineenter
   case cmdlineleave
@@ -103,6 +104,7 @@ enum NvimAutoCommandEvent: String {
   case sessionloadpost
   case sessionloadpre
   case sessionwritepost
+  case sessionwritepre
   case shellcmdpost
   case shellfilterpost
   case signal
@@ -118,6 +120,7 @@ enum NvimAutoCommandEvent: String {
   case tabclosedpre
   case tabenter
   case tableave
+  case tabmoved
   case tabnew
   case tabnewentered
   case termchanged
@@ -131,6 +134,8 @@ enum NvimAutoCommandEvent: String {
   case textchangedi
   case textchangedp
   case textchangedt
+  case textputpost
+  case textputpre
   case textyankpost
   case uienter
   case uileave

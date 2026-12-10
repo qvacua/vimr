@@ -1,4 +1,4 @@
-// Auto generated for nvim version 0.12.7.
+// Auto generated for nvim version 0.13.0.
 // See bin/generate_api_methods.py
 
 import Foundation
@@ -373,7 +373,7 @@ public extension NvimApi {
     start: Int,
     end: Int,
     strict_indexing: Bool,
-    replacement: [String],
+    lines: NvimApi.Value,
     expectsReturnValue: Bool = false
   ) async -> Result<Void, NvimApi.Error> {
 
@@ -382,7 +382,7 @@ public extension NvimApi {
       .int(Int64(start)),
       .int(Int64(end)),
       .bool(strict_indexing),
-      .array(replacement.map { .string($0) }),
+      lines,
     ]
 
     if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
@@ -402,7 +402,7 @@ public extension NvimApi {
     start_col: Int,
     end_row: Int,
     end_col: Int,
-    replacement: [String],
+    text: NvimApi.Value,
     expectsReturnValue: Bool = false
   ) async -> Result<Void, NvimApi.Error> {
 
@@ -412,7 +412,7 @@ public extension NvimApi {
       .int(Int64(start_col)),
       .int(Int64(end_row)),
       .int(Int64(end_col)),
-      .array(replacement.map { .string($0) }),
+      text,
     ]
 
     if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
@@ -624,6 +624,7 @@ public extension NvimApi {
     buf: NvimApi.Buffer,
     mode: String,
     lhs: String,
+    opts: [String: NvimApi.Value],
     expectsReturnValue: Bool = false
   ) async -> Result<Void, NvimApi.Error> {
 
@@ -631,6 +632,7 @@ public extension NvimApi {
       .int(Int64(buf.handle)),
       .string(mode),
       .string(lhs),
+      .map(opts.mapToDict({ (NvimApi.Value.string($0), $1) })),
     ]
 
     if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
@@ -928,13 +930,13 @@ public extension NvimApi {
 
   func nvimBufCall(
     buf: NvimApi.Buffer,
-    fun: NvimApi.Value,
+    fn: NvimApi.Value,
     errWhenBlocked: Bool = true
   ) async -> Result<NvimApi.Value, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
       .int(Int64(buf.handle)),
-      fun,
+      fn,
     ]
 
     func transform(_ value: NvimApi.Value) throws(NvimApi.Error) -> NvimApi.Value {
@@ -2283,6 +2285,52 @@ public extension NvimApi {
     }
   }
 
+  @available(*, deprecated, message: "This method has been deprecated.")
+  func nvimWinSetHeight(
+    win: NvimApi.Window,
+    height: Int,
+    expectsReturnValue: Bool = false
+  ) async -> Result<Void, NvimApi.Error> {
+
+    let params: [NvimApi.Value] = [
+      .int(Int64(win.handle)),
+      .int(Int64(height)),
+    ]
+
+    if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
+    
+    let reqResult = await self.sendRequest(method: "nvim_win_set_height", params: params)
+    switch reqResult {
+    case .success:
+      return .success(())
+    case let .failure(error):
+      return .failure(.other(cause: error))
+    }
+  }
+
+  @available(*, deprecated, message: "This method has been deprecated.")
+  func nvimWinSetWidth(
+    win: NvimApi.Window,
+    width: Int,
+    expectsReturnValue: Bool = false
+  ) async -> Result<Void, NvimApi.Error> {
+
+    let params: [NvimApi.Value] = [
+      .int(Int64(win.handle)),
+      .int(Int64(width)),
+    ]
+
+    if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
+    
+    let reqResult = await self.sendRequest(method: "nvim_win_set_width", params: params)
+    switch reqResult {
+    case .success:
+      return .success(())
+    case let .failure(error):
+      return .failure(.other(cause: error))
+    }
+  }
+
   func nvimUiTermEvent(
     event: String,
     value: NvimApi.Value,
@@ -2584,8 +2632,8 @@ public extension NvimApi {
     name: String,
     value: NvimApi.Value,
     opts: [String: NvimApi.Value],
-    expectsReturnValue: Bool = false
-  ) async -> Result<Void, NvimApi.Error> {
+    errWhenBlocked: Bool = true
+  ) async -> Result<NvimApi.Value, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
       .string(name),
@@ -2593,12 +2641,22 @@ public extension NvimApi {
       .map(opts.mapToDict({ (NvimApi.Value.string($0), $1) })),
     ]
 
-    if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
-    
+    func transform(_ value: NvimApi.Value) throws(NvimApi.Error) -> NvimApi.Value {
+      guard let result = (Optional(value)) else {
+        throw NvimApi.Error.conversion(type: NvimApi.Value.self)
+      }
+
+      return result
+    }
+
+    if errWhenBlocked, let error = await self.blockedError() { return .failure(error) }
+
     let reqResult = await self.sendRequest(method: "nvim_set_option_value", params: params)
     switch reqResult {
-    case .success:
-      return .success(())
+    case let .success(value):
+      return Result { () throws(NvimApi.Error) -> NvimApi.Value in
+        try transform(value)
+      }
     case let .failure(error):
       return .failure(.other(cause: error))
     }
@@ -4141,7 +4199,7 @@ public extension NvimApi {
   }
 
   func nvimPut(
-    lines: [String],
+    lines: NvimApi.Value,
     type: String,
     after: Bool,
     follow: Bool,
@@ -4149,7 +4207,7 @@ public extension NvimApi {
   ) async -> Result<Void, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
-      .array(lines.map { .string($0) }),
+      lines,
       .string(type),
       .bool(after),
       .bool(follow),
@@ -4364,12 +4422,14 @@ public extension NvimApi {
   func nvimDelKeymap(
     mode: String,
     lhs: String,
+    opts: [String: NvimApi.Value],
     expectsReturnValue: Bool = false
   ) async -> Result<Void, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
       .string(mode),
       .string(lhs),
+      .map(opts.mapToDict({ (NvimApi.Value.string($0), $1) })),
     ]
 
     if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
@@ -4422,6 +4482,28 @@ public extension NvimApi {
     if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
     
     let reqResult = await self.sendRequest(method: "nvim_set_client_info", params: params)
+    switch reqResult {
+    case .success:
+      return .success(())
+    case let .failure(error):
+      return .failure(.other(cause: error))
+    }
+  }
+
+  func nvimChanSet(
+    chan: Int,
+    config: [String: NvimApi.Value],
+    expectsReturnValue: Bool = false
+  ) async -> Result<Void, NvimApi.Error> {
+
+    let params: [NvimApi.Value] = [
+      .int(Int64(chan)),
+      .map(config.mapToDict({ (NvimApi.Value.string($0), $1) })),
+    ]
+
+    if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
+    
+    let reqResult = await self.sendRequest(method: "nvim_chan_set", params: params)
     switch reqResult {
     case .success:
       return .success(())
@@ -5080,28 +5162,6 @@ public extension NvimApi {
     }
   }
 
-  func nvimWinSetHeight(
-    win: NvimApi.Window,
-    height: Int,
-    expectsReturnValue: Bool = false
-  ) async -> Result<Void, NvimApi.Error> {
-
-    let params: [NvimApi.Value] = [
-      .int(Int64(win.handle)),
-      .int(Int64(height)),
-    ]
-
-    if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
-    
-    let reqResult = await self.sendRequest(method: "nvim_win_set_height", params: params)
-    switch reqResult {
-    case .success:
-      return .success(())
-    case let .failure(error):
-      return .failure(.other(cause: error))
-    }
-  }
-
   func nvimWinGetWidth(
     win: NvimApi.Window,
     errWhenBlocked: Bool = true
@@ -5127,28 +5187,6 @@ public extension NvimApi {
       return Result { () throws(NvimApi.Error) -> Int in
         try transform(value)
       }
-    case let .failure(error):
-      return .failure(.other(cause: error))
-    }
-  }
-
-  func nvimWinSetWidth(
-    win: NvimApi.Window,
-    width: Int,
-    expectsReturnValue: Bool = false
-  ) async -> Result<Void, NvimApi.Error> {
-
-    let params: [NvimApi.Value] = [
-      .int(Int64(win.handle)),
-      .int(Int64(width)),
-    ]
-
-    if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
-    
-    let reqResult = await self.sendRequest(method: "nvim_win_set_width", params: params)
-    switch reqResult {
-    case .success:
-      return .success(())
     case let .failure(error):
       return .failure(.other(cause: error))
     }
@@ -5396,13 +5434,13 @@ public extension NvimApi {
 
   func nvimWinCall(
     win: NvimApi.Window,
-    fun: NvimApi.Value,
+    fn: NvimApi.Value,
     errWhenBlocked: Bool = true
   ) async -> Result<NvimApi.Value, NvimApi.Error> {
 
     let params: [NvimApi.Value] = [
       .int(Int64(win.handle)),
-      fun,
+      fn,
     ]
 
     func transform(_ value: NvimApi.Value) throws(NvimApi.Error) -> NvimApi.Value {
@@ -5475,6 +5513,32 @@ public extension NvimApi {
       return Result { () throws(NvimApi.Error) -> [String: NvimApi.Value] in
         try transform(value)
       }
+    case let .failure(error):
+      return .failure(.other(cause: error))
+    }
+  }
+
+  func nvimWinResize(
+    win: NvimApi.Window,
+    width: Int,
+    height: Int,
+    opts: [String: NvimApi.Value],
+    expectsReturnValue: Bool = false
+  ) async -> Result<Void, NvimApi.Error> {
+
+    let params: [NvimApi.Value] = [
+      .int(Int64(win.handle)),
+      .int(Int64(width)),
+      .int(Int64(height)),
+      .map(opts.mapToDict({ (NvimApi.Value.string($0), $1) })),
+    ]
+
+    if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
+    
+    let reqResult = await self.sendRequest(method: "nvim_win_resize", params: params)
+    switch reqResult {
+    case .success:
+      return .success(())
     case let .failure(error):
       return .failure(.other(cause: error))
     }
@@ -5554,7 +5618,7 @@ public extension NvimApi {
     start: Int,
     end: Int,
     strict_indexing: Bool,
-    replacement: [String],
+    lines: NvimApi.Value,
     expectsReturnValue: Bool = false
   ) async -> Result<Void, NvimApi.Error> {
 
@@ -5563,7 +5627,7 @@ public extension NvimApi {
       .int(Int64(start)),
       .int(Int64(end)),
       .bool(strict_indexing),
-      .array(replacement.map { .string($0) }),
+      lines,
     ]
 
     if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
@@ -6125,6 +6189,52 @@ public extension NvimApi {
     if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
     
     let reqResult = await self.sendRequest(method: "vim_report_error", params: params)
+    switch reqResult {
+    case .success:
+      return .success(())
+    case let .failure(error):
+      return .failure(.other(cause: error))
+    }
+  }
+
+  @available(*, deprecated, message: "This method has been deprecated.")
+  func windowSetHeight(
+    win: NvimApi.Window,
+    height: Int,
+    expectsReturnValue: Bool = false
+  ) async -> Result<Void, NvimApi.Error> {
+
+    let params: [NvimApi.Value] = [
+      .int(Int64(win.handle)),
+      .int(Int64(height)),
+    ]
+
+    if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
+    
+    let reqResult = await self.sendRequest(method: "window_set_height", params: params)
+    switch reqResult {
+    case .success:
+      return .success(())
+    case let .failure(error):
+      return .failure(.other(cause: error))
+    }
+  }
+
+  @available(*, deprecated, message: "This method has been deprecated.")
+  func windowSetWidth(
+    win: NvimApi.Window,
+    width: Int,
+    expectsReturnValue: Bool = false
+  ) async -> Result<Void, NvimApi.Error> {
+
+    let params: [NvimApi.Value] = [
+      .int(Int64(win.handle)),
+      .int(Int64(width)),
+    ]
+
+    if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
+    
+    let reqResult = await self.sendRequest(method: "window_set_width", params: params)
     switch reqResult {
     case .success:
       return .success(())
@@ -7146,29 +7256,6 @@ public extension NvimApi {
   }
 
   @available(*, deprecated, message: "This method has been deprecated.")
-  func windowSetHeight(
-    win: NvimApi.Window,
-    height: Int,
-    expectsReturnValue: Bool = false
-  ) async -> Result<Void, NvimApi.Error> {
-
-    let params: [NvimApi.Value] = [
-      .int(Int64(win.handle)),
-      .int(Int64(height)),
-    ]
-
-    if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
-    
-    let reqResult = await self.sendRequest(method: "window_set_height", params: params)
-    switch reqResult {
-    case .success:
-      return .success(())
-    case let .failure(error):
-      return .failure(.other(cause: error))
-    }
-  }
-
-  @available(*, deprecated, message: "This method has been deprecated.")
   func windowGetWidth(
     win: NvimApi.Window,
     errWhenBlocked: Bool = true
@@ -7194,29 +7281,6 @@ public extension NvimApi {
       return Result { () throws(NvimApi.Error) -> Int in
         try transform(value)
       }
-    case let .failure(error):
-      return .failure(.other(cause: error))
-    }
-  }
-
-  @available(*, deprecated, message: "This method has been deprecated.")
-  func windowSetWidth(
-    win: NvimApi.Window,
-    width: Int,
-    expectsReturnValue: Bool = false
-  ) async -> Result<Void, NvimApi.Error> {
-
-    let params: [NvimApi.Value] = [
-      .int(Int64(win.handle)),
-      .int(Int64(width)),
-    ]
-
-    if expectsReturnValue, let error = await self.blockedError() { return .failure(error) }
-    
-    let reqResult = await self.sendRequest(method: "window_set_width", params: params)
-    switch reqResult {
-    case .success:
-      return .success(())
     case let .failure(error):
       return .failure(.other(cause: error))
     }
