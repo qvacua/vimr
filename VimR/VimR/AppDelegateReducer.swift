@@ -30,7 +30,7 @@ final class AppDelegateReducer: ReducerType {
         break
       }
 
-      state.mainWindows[uuid]?.urlsToOpen = config.urls.toDict { _ in MainWindow.OpenMode.default }
+      state.mainWindows[uuid]?.urlsToOpen = config.urls.toOrderedUrlsToOpen()
       state.mainWindows[uuid]?.cwd = config.cwd
       if let line = config.line {
         state.mainWindows[uuid]?.goToLineFromCli = Marked(line)
@@ -70,7 +70,7 @@ final class AppDelegateReducer: ReducerType {
     if !state.nvimAppName.isEmpty {
       mainWindow.additionalEnvs["NVIM_APPNAME"] = state.nvimAppName
     }
-    mainWindow.urlsToOpen = config.urls.toDict { _ in MainWindow.OpenMode.default }
+    mainWindow.urlsToOpen = config.urls.toOrderedUrlsToOpen()
     mainWindow.frame = state.mainWindows.isEmpty ? state.mainWindowTemplate.frame
       : self.frame(relativeTo: state.mainWindowTemplate.frame)
     if let line = config.line {

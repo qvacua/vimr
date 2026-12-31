@@ -6,6 +6,7 @@
 import Cocoa
 @preconcurrency import Combine
 import NvimView
+import OrderedCollections
 import os
 import PureLayout
 import Tabs
@@ -325,20 +326,24 @@ final class MainWindow: NSObject,
         }
       }
 
-      self.open(urls: state.urlsToOpen)
+      let urlsToOpen = state.urlsToOpen
+      let goToLine: Int?
+      if self.goToLineFromCli?.mark != state.goToLineFromCli?.mark {
+        self.goToLineFromCli = state.goToLineFromCli
+        goToLine = self.goToLineFromCli?.payload
+      } else {
+        goToLine = nil
+      }
+
+      if !urlsToOpen.isEmpty || goToLine != nil {
+        Task {
+          await openUrls(urlsToOpen, using: self.neoVimView, goToLine: goToLine)
+        }
+      }
 
       if let currentBuffer = state.currentBufferToSet {
         Task {
           await self.neoVimView.select(buffer: currentBuffer)
-        }
-      }
-
-      if self.goToLineFromCli?.mark != state.goToLineFromCli?.mark {
-        self.goToLineFromCli = state.goToLineFromCli
-        if let goToLine = self.goToLineFromCli {
-          Task {
-            await self.neoVimView.goTo(line: goToLine.payload)
-          }
         }
       }
 
@@ -408,11 +413,8 @@ final class MainWindow: NSObject,
     }
   }
 
-  private func openInitialUrlsAndGoToLine(urlsToOpen: [URL: OpenMode]) async {
-    self.open(urls: urlsToOpen)
-    if let goToLine = self.goToLineFromCli {
-      await self.neoVimView.goTo(line: goToLine.payload)
-    }
+  private func openInitialUrlsAndGoToLine(urlsToOpen: OrderedDictionary<URL, OpenMode>) async {
+    await openUrls(urlsToOpen, using: self.neoVimView, goToLine: self.goToLineFromCli?.payload)
   }
 
   private func updateNeoVimAppearance() {
@@ -458,27 +460,6 @@ final class MainWindow: NSObject,
     workspaceTheme.toolbarBackground = theme.background.brightening(by: 0.75)
 
     self.workspace.theme = workspaceTheme
-  }
-
-  private func open(urls: [URL: OpenMode]) {
-    Task {
-      if urls.isEmpty { return }
-
-      for entry in urls {
-        let url = entry.key
-        let mode = entry.value
-
-        switch mode {
-        case .default: return await self.neoVimView.open(urls: [url])
-        case .currentTab: return await self.neoVimView.openInCurrentTab(url: url)
-        case .newTab: return await self.neoVimView.openInNewTab(urls: [url])
-        case .horizontalSplit:
-          return await self.neoVimView.openInHorizontalSplit(urls: [url])
-        case .verticalSplit:
-          return await self.neoVimView.openInVerticalSplit(urls: [url])
-        }
-      }
-    }
   }
 
   func addViews(withTopInset topInset: CGFloat) {
@@ -622,3 +603,5 @@ extension MainWindow {
     }
   }
 }
+
+extension NvimView: NvimUrlOpening {}
