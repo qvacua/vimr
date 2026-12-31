@@ -68,11 +68,5 @@ extension MainWindow {
     case htmlPreview = "com.qvacua.vimr.tools.html-preview"
   }
 
-  enum OpenMode {
-    case `default`
-    case currentTab
-    case newTab
-    case horizontalSplit
-    case verticalSplit
-  }
+  typealias OpenMode = UrlOpenMode
 }

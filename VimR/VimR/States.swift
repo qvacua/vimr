@@ -6,6 +6,7 @@
 import Cocoa
 import Commons
 import NvimView
+import OrderedCollections
 import Workspace
 
 struct AppState: Codable, Sendable {
@@ -346,7 +347,7 @@ extension MainWindow {
     var isRightOptionMeta = false
 
     // to be cleaned
-    var urlsToOpen = [URL: OpenMode]()
+    var urlsToOpen = OrderedDictionary<URL, OpenMode>()
     var currentBufferToSet: NvimView.Buffer?
     var cwdToSet: URL?
     var viewToBeFocused: FocusableView? = FocusableView.neoVimView
